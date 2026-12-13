@@ -32,7 +32,7 @@ namespace ConfigKeys
     constexpr const char* ForceDynamicResolutionOff_Section = "Enhancements && Tweaks";
     constexpr const char* ForceDynamicResolutionOff_Setting = "Disable Dynamic Resolution";
     constexpr const char* ForceDynamicResolutionOff_Help = "";
-    constexpr const char* ForceDynamicResolutionOff_Tooltip = "The game agressively lowers its resolution to maintain framerate, even when it doesn't need to.\n"
+    constexpr const char* ForceDynamicResolutionOff_Tooltip = "The game aggressively lowers its resolution to maintain framerate, even when it doesn't need to.\n"
                                                               "\n"
                                                               "Enabling this forces it to always render at full resolution instead.";
 
@@ -180,10 +180,10 @@ namespace ConfigKeys
 
     constexpr const char* FixPillarboxing_PW_Section = "Bugfixes";
     constexpr const char* FixPillarboxing_PW_Setting = "Fix Pillarboxing";
-    constexpr const char* FixPillarboxing_PW_Tooltip = "";
-    constexpr const char* FixPillarboxing_PW_Help = "Fixes the game showing black bars on the sides of the screen using a 16:10 monitor.\n"
-                                                    "\n"
-                                                    "This issue mostly only shows up when using resolution enhancement mods.";
+    constexpr const char* FixPillarboxing_PW_Help = "";
+    constexpr const char* FixPillarboxing_PW_Tooltip = "Fixes the game showing black bars on the sides of the screen using a 16:10 monitor.\n"
+                                                       "\n"
+                                                       "This issue mostly only shows up when using resolution enhancement mods.";
 
     constexpr const char* FixCpuAccessFlags_PW_Section = "System Specific Fixes";
     constexpr const char* FixCpuAccessFlags_PW_Setting = "Fix GPU Stutter";
@@ -211,7 +211,7 @@ namespace ConfigKeys
     constexpr const char* GameMovie_PW_Help = "";
     constexpr const char* GameMovie_PW_Tooltip = "Use original FMVs, or the Master Collection's remastered, higher-resolution ones.\n"
                                                  "\n"
-                                                 "(Note: Konami didn't remaster ALL the FMV's, there are still some lower-resolution ones.)";
+                                                 "(Note: Konami didn't remaster ALL the FMVs, there are still some lower-resolution ones.)";
     constexpr const char* GameMovie_PW_Option_Original = "Original";
     constexpr const char* GameMovie_PW_Option_HighRes = "High-Resolution";
 
