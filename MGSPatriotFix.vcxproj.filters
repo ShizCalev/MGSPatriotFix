@@ -68,6 +68,9 @@
     <ClCompile Include="src\fixes\mgspw_cpu_access_fix.cpp">
       <Filter>Fixes</Filter>
     </ClCompile>
+    <ClCompile Include="src\fixes\mgspw_video_avx_fix.cpp">
+      <Filter>Fixes</Filter>
+    </ClCompile>
     <ClCompile Include="src\resources\gamevars.cpp">
       <Filter>APIs</Filter>
     </ClCompile>
@@ -173,6 +176,9 @@
       <Filter>Fixes\Headers</Filter>
     </ClInclude>
     <ClInclude Include="src\fixes\mgspw_cpu_access_fix.hpp">
+      <Filter>Fixes\Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fixes\mgspw_video_avx_fix.hpp">
       <Filter>Fixes\Headers</Filter>
     </ClInclude>
     <ClInclude Include="src\features\skip_splashscreens.hpp">

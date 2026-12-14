@@ -246,28 +246,21 @@ jobs:
     - run: Copy-Item README.md "dist_pw/${{ github.event.repository.name }}_README.md"
     - run: Copy-Item LICENSE.md "dist_pw/mgspw/scripts/${{ github.event.repository.name }}_LICENSE.md"
 
-    # Package release zips -- only for the targeted game(s)
+    # Package release zips
     - name: Create MGS4 release zip
-      if: ${{ inputs.target_game != 'pw' }}
       run: 7z a -tzip "MGS4_${{ github.event.repository.name }}_${{ steps.extract_version.outputs.version }}.zip" "./dist_mgs4/*"
 
     - name: Create PW release zip
-      if: ${{ inputs.target_game != 'mgs4' }}
       run: 7z a -tzip "PW_${{ github.event.repository.name }}_${{ steps.extract_version.outputs.version }}.zip" "./dist_pw/*"
 
     - name: Determine release artifacts
       id: artifacts
       shell: bash
       run: |
-        target="${{ inputs.target_game }}"
         version="${{ steps.extract_version.outputs.version }}"
         repo="${{ github.event.repository.name }}"
 
-        case "$target" in
-          both) list="MGS4_${repo}_${version}.zip,PW_${repo}_${version}.zip" ;;
-          mgs4) list="MGS4_${repo}_${version}.zip" ;;
-          pw)   list="PW_${repo}_${version}.zip" ;;
-        esac
+        list="MGS4_${repo}_${version}.zip,PW_${repo}_${version}.zip"
 
         echo "list=$list" >> $GITHUB_OUTPUT
 
@@ -282,7 +275,6 @@ jobs:
         artifactErrorsFailBuild: true
 
     - name: Upload to NexusMods - MGS4
-      if: ${{ inputs.target_game != 'pw' }}
       uses: Nexus-Mods/upload-action@v1.0.0-beta.9
       with:
         api_key: ${{ secrets.NEXUSMODS_API_KEY }}
@@ -296,7 +288,6 @@ jobs:
         update_mod_version: true
 
     - name: Upload to NexusMods - PW
-      if: ${{ inputs.target_game != 'mgs4' }}
       uses: Nexus-Mods/upload-action@v1.0.0-beta.9
       with:
         api_key: ${{ secrets.NEXUSMODS_API_KEY }}

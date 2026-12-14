@@ -24,6 +24,7 @@
 #include "skip_splashscreens.hpp"
 #include "various_tweaks.hpp"
 #include "mgspw_cpu_access_fix.hpp"
+#include "mgspw_video_avx_fix.hpp"
 
 //#include "mgs4_msaa.hpp"
 //#include "mgs4_shader_hooks.hpp"
@@ -146,6 +147,10 @@ namespace
         INITIALIZE(CreateSteamAppIdFile());
         INITIALIZE(ASILoaderCompatibility::Check());   //2
         INITIALIZE(Config::Read());                    //3
+        if (eGameType & MGSPW)
+        {
+            INITIALIZE(MGSPW_VideoAvxFix::Apply());
+        }
         INITIALIZE(g_GameVars.Initialize());            //4
         //INITIALIZE(g_D3D11Hooks.Initialize());         //5 Caches the D3DDevice, DXGIFactory, and D3DContext from D3DCreateDevice/DXGICreateFactory
         
