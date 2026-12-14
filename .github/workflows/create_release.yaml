@@ -275,6 +275,7 @@ jobs:
         artifactErrorsFailBuild: true
 
     - name: Upload to NexusMods - MGS4
+      if: ${{ inputs.target_game != 'pw' }}
       uses: Nexus-Mods/upload-action@v1.0.0-beta.9
       with:
         api_key: ${{ secrets.NEXUSMODS_API_KEY }}
@@ -288,6 +289,7 @@ jobs:
         update_mod_version: true
 
     - name: Upload to NexusMods - PW
+      if: ${{ inputs.target_game != 'mgs4' }}
       uses: Nexus-Mods/upload-action@v1.0.0-beta.9
       with:
         api_key: ${{ secrets.NEXUSMODS_API_KEY }}
