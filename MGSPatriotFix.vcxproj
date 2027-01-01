@@ -13,6 +13,7 @@
   <ItemGroup>
     <ClCompile Include="src\features\launcher_skips_and_starts.cpp" />
     <ClCompile Include="src\features\skip_splashscreens.cpp" />
+    <ClCompile Include="src\features\mgspw_steam_player_history.cpp" />
     <ClCompile Include="src\fixes\resolution_scaling_fixes.cpp" />
     <ClCompile Include="src\fixes\graphics_tuning.cpp" />
     <ClCompile Include="src\fixes\various_tweaks.cpp" />
@@ -74,6 +75,7 @@
   <ItemGroup>
     <ClInclude Include="src\features\launcher_skips_and_starts.hpp" />
     <ClInclude Include="src\features\skip_splashscreens.hpp" />
+    <ClCompile Include="src\features\mgspw_steam_player_history.hpp" />
     <ClInclude Include="src\fixes\resolution_scaling_fixes.hpp" />
     <ClInclude Include="src\fixes\graphics_tuning.hpp" />
     <ClInclude Include="src\fixes\various_tweaks.hpp" />
