@@ -25,6 +25,7 @@
 #include "various_tweaks.hpp"
 #include "mgspw_cpu_access_fix.hpp"
 #include "mgspw_video_avx_fix.hpp"
+#include "mgspw_steam_input_gimmicks.hpp"
 
 //#include "mgs4_msaa.hpp"
 //#include "mgs4_shader_hooks.hpp"
@@ -183,7 +184,7 @@ namespace
         {
             INITIALIZE(ResolutionScalingFixes::ApplyFixes());
             INITIALIZE(MGSPW_CpuAccessFix::Apply());
-
+            INITIALIZE(MGSPW_SteamInputGimmicks::Apply());
         }
 
         //INITIALIZE(D3D11TextOverlay::Setup());

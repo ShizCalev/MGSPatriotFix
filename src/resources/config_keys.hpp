@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #if !defined(_CRT_SECURE_NO_WARNINGS)
 #define _CRT_SECURE_NO_WARNINGS
 #endif
@@ -103,6 +103,13 @@ namespace ConfigKeys
     constexpr const char* Ds3Support_Tooltip = "Restores pressure controls, rumble and shake for Dualshock 3 controllers.\n"
                                                "\n"
                                                "Any pressure supporting button bound will use analog values.";
+
+    constexpr const char* DualSenseAdaptiveTriggers_Section = "Controller Settings";
+    constexpr const char* DualSenseAdaptiveTriggers_Setting = "Enable DualSense Adaptive Triggers";
+    constexpr const char* DualSenseAdaptiveTriggers_Help = "(Requires Steam Input)";
+    constexpr const char* DualSenseAdaptiveTriggers_Tooltip = "Enables DualSense adaptive trigger resistance when aiming and firing weapons.\n"
+                                                              "\n"
+                                                              "Requires Steam Input to be active for the controller.";
 
     constexpr const char* MouseRawInput_Section = "Mouse Settings";
     constexpr const char* MouseRawInput_Setting = "Use Raw Mouse Input";

@@ -1,4 +1,4 @@
-﻿// ============================================================================
+// ============================================================================
 // Project:   Universal Config Tool
 // File:      tab_data.cpp
 //
@@ -115,6 +115,9 @@ const std::vector<std::pair<wxString, std::vector<Field>>> kTabs = {
 
       { (MGS4), ConfigKeys::Ds3Support_Section, ConfigKeys::Ds3Support_Setting, ConfigKeys::Ds3Support_Help, ConfigKeys::Ds3Support_Tooltip,
           std::nullopt, false, Field::Bool, false },
+
+      { (MGSPW), ConfigKeys::DualSenseAdaptiveTriggers_Section, ConfigKeys::DualSenseAdaptiveTriggers_Setting, ConfigKeys::DualSenseAdaptiveTriggers_Help, ConfigKeys::DualSenseAdaptiveTriggers_Tooltip,
+          std::nullopt, false, Field::Bool, true },
 
         {(MGSPW), ConfigKeys::FixPillarboxing_PW_Section, ConfigKeys::FixPillarboxing_PW_Setting, ConfigKeys::FixPillarboxing_PW_Help, ConfigKeys::FixPillarboxing_PW_Tooltip,
            std::nullopt, false, Field::Bool, true },
