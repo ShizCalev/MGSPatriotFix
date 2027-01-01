@@ -38,6 +38,9 @@ namespace
     constexpr uint8_t kDefaultTriggerStrength = 6;
     constexpr uint8_t kAutoTriggerStartPosition = 5;
 
+    constexpr uintptr_t kPlayerIsRemoteFlagOffset = 0x11B8;
+    constexpr uint8_t kPlayerIsRemoteFlagMask = 0x01;
+
     uint8_t **g_hudPointer = nullptr;
     uint32_t *g_gameStatePointer = nullptr;
     SafetyHookInline g_aimUpdateHook{};
@@ -114,10 +117,16 @@ namespace
             return g_aimUpdateHook.call<__int64>(playerContext, aimState, updateParameter);
         }
 
-        g_lastAimTickMs.store(GetTickCount64(), std::memory_order_relaxed);
-
         __try
         {
+            const bool isRemoteOrOther = (*reinterpret_cast<const uint8_t *>(playerContext + kPlayerIsRemoteFlagOffset) & kPlayerIsRemoteFlagMask) != 0;
+            if (isRemoteOrOther)
+            {
+                return g_aimUpdateHook.call<__int64>(playerContext, aimState, updateParameter);
+            }
+
+            g_lastAimTickMs.store(GetTickCount64(), std::memory_order_relaxed);
+
             const uint8_t subType = *reinterpret_cast<const uint8_t *>(aimState + kAimSubTypeOffset);
             const int32_t cooldownTimer = *reinterpret_cast<const int32_t *>(aimState + kAimCooldownOffset);
             const uint64_t *playerFlagsE0 = *reinterpret_cast<uint64_t *const *>(playerContext + kPlayerFlagsE0Offset);
@@ -134,7 +143,7 @@ namespace
 
         return g_aimUpdateHook.call<__int64>(playerContext, aimState, updateParameter);
     }
-
+    
     enum class WeaponId : uint16_t
     {
         None = 0,
