@@ -117,158 +117,127 @@ namespace
             return g_aimUpdateHook.call<__int64>(playerContext, aimState, updateParameter);
         }
 
-        __try
+        const bool isRemoteOrOther = (*reinterpret_cast<const uint8_t *>(playerContext + kPlayerIsRemoteFlagOffset) & kPlayerIsRemoteFlagMask) != 0;
+        if (isRemoteOrOther)
         {
-            const bool isRemoteOrOther = (*reinterpret_cast<const uint8_t *>(playerContext + kPlayerIsRemoteFlagOffset) & kPlayerIsRemoteFlagMask) != 0;
-            if (isRemoteOrOther)
-            {
-                return g_aimUpdateHook.call<__int64>(playerContext, aimState, updateParameter);
-            }
-
-            g_lastAimTickMs.store(GetTickCount64(), std::memory_order_relaxed);
-
-            const uint8_t subType = *reinterpret_cast<const uint8_t *>(aimState + kAimSubTypeOffset);
-            const int32_t cooldownTimer = *reinterpret_cast<const int32_t *>(aimState + kAimCooldownOffset);
-            const uint64_t *playerFlagsE0 = *reinterpret_cast<uint64_t *const *>(playerContext + kPlayerFlagsE0Offset);
-            const bool isBusyFlagSet = playerFlagsE0 && (*playerFlagsE0 & kPlayerWeaponBusyBitMask) != 0;
-
-            g_aimSubType.store(subType, std::memory_order_relaxed);
-            g_isWeaponBusy.store(cooldownTimer > 0 || isBusyFlagSet, std::memory_order_relaxed);
+            return g_aimUpdateHook.call<__int64>(playerContext, aimState, updateParameter);
         }
-        __except (EXCEPTION_EXECUTE_HANDLER)
-        {
-            g_aimSubType.store(0, std::memory_order_relaxed);
-            g_isWeaponBusy.store(true, std::memory_order_relaxed);
-        }
+
+        g_lastAimTickMs.store(GetTickCount64(), std::memory_order_relaxed);
+
+        const uint8_t subType = *reinterpret_cast<const uint8_t *>(aimState + kAimSubTypeOffset);
+        const int32_t cooldownTimer = *reinterpret_cast<const int32_t *>(aimState + kAimCooldownOffset);
+        const uint64_t *playerFlagsE0 = *reinterpret_cast<uint64_t *const *>(playerContext + kPlayerFlagsE0Offset);
+        const bool isBusyFlagSet = playerFlagsE0 && (*playerFlagsE0 & kPlayerWeaponBusyBitMask) != 0;
+
+        g_aimSubType.store(subType, std::memory_order_relaxed);
+        g_isWeaponBusy.store(cooldownTimer > 0 || isBusyFlagSet, std::memory_order_relaxed);
 
         return g_aimUpdateHook.call<__int64>(playerContext, aimState, updateParameter);
     }
-    
+
     enum class WeaponId : uint16_t
     {
         None = 0,
+        // Melee & Pistols
         StunRod = 1,
-        // Pistols
-        Mk22 = 5,
-        EzGunLR = 7,
-        EzGunPR = 11,
-        M1911A1 = 15,
-        M1911CT = 17,
-        PM = 20,
-        PB6P9 = 21,
-        M19 = 23,
-        KPistol = 26,
-        C96 = 28,
-        SupplyMk = 31,
-        StrikeMk = 34,
+        Mk22Start = 2,
+        Mk22End = 6,
+        EzGunStart = 7,
+        EzGunEnd = 14,
+        M1911A1Start = 15,
+        M1911A1End = 19,
+        PmPb6P9Start = 20,
+        PmPb6P9End = 22,
+        M19Start = 23,
+        M19End = 25,
+        KampfpistoleC96Start = 26,
+        KampfpistoleC96End = 30,
+        SupportMarkerStart = 31,
+        SupportMarkerEnd = 36,
         Banana = 37,
         // Shotguns
-        TwinBarrel = 41,
-        TwinBarrelR = 46,
-        M37 = 49,
-        M37LB = 53,
-        M37ACM = 54,
-        Spas12 = 55,
-        Caw = 58,
+        TwinBarrelStart = 38,
+        TwinBarrelEnd = 45,
+        M37Start = 46,
+        M37End = 51,
+        Spas12Start = 52,
+        Spas12End = 54,
+        Caw = 55,
+        // Assault Rifles
+        M16A1Start = 56,
+        M16A1End = 60,
+        Patriot = 61,
+        M16A1M653Start = 62,
+        M16A1M653End = 70,
+        Rk47AdmStart = 71,
+        Rk47AdmEnd = 76,
+        RpkStart = 77,
+        RpkEnd = 78,
+        FalStart = 79,
+        FalEnd = 81,
+        SugG11Start = 82,
+        SugG11End = 83,
+        Musket = 84,
         // SMGs
-        M1928A1 = 61,
-        M10 = 64,
-        M10SP = 65,
-        M10BJ = 66,
-        Mp5A2 = 67,
-        Mp5SD2 = 69,
-        Uz61 = 70,
-        Vz61 = 75,
-        // Rifles
-        M16A1 = 76,
-        M16A1Stg = 79,
-        M16A1GL = 83,
-        M16A1Sgl = 87,
-        Patriot = 91,
-        M653 = 92,
-        M653GL = 94,
-        M653Stg = 96,
-        M653Sgl = 98,
-        RK47 = 100,
-        RK47GL = 101,
-        RK47Sgl = 103,
-        Adm63 = 105,
-        Adm65 = 106,
-        Rpk = 108,
-        Fal = 110,
-        Sug = 113,
-        G11 = 114,
-        Musket = 115,
-        // Machine guns, EMW
-        M60 = 137,
-        M60AP = 138,
-        M60SB = 139,
-        M63A1 = 141,
-        Pkm = 144,
-        Mg3 = 149,
-        Mg3AP = 150,
-        M134 = 153,
-        EmwGun = 154,
-        // Snipers, railguns
-        M1C = 159,
-        M1CPR = 161,
-        M21 = 163,
-        M700 = 166,
-        M700BB = 167,
-        M700LR = 169,
-        MNagant = 171,
-        Svd = 176,
-        SvdHC = 178,
-        SvdNV = 179,
-        WA2000 = 180,
-        Ptrd1941 = 183,
-        Ptrs1941 = 185,
-        Railgun = 186,
-        RgDynamo = 189,
-        // Launchers, special
-        Law = 204,
-        M202A1 = 208,
-        Rpg2 = 211,
-        Rpg7 = 212,
-        Fim43 = 215,
-        Xfim92A = 216,
-        CarlGustav = 218,
-        CarlGustavMP = 222,
-        CarlGustavFR = 225,
-        M47 = 228,
-        StealthGun = 229,
-        SlingPost = 232,
-        SlingBand = 233,
+        M10Start = 85,
+        M10End = 87,
+        Uz61Start = 88,
+        Uz61End = 90,
+        Mp5Start = 91,
+        Mp5End = 93,
+        M1928A1Start = 94,
+        M1928A1End = 96,
+        // Sniper Rifles & Special
+        M1CM21Start = 97,
+        M1CM21End = 103,
+        M700MosinStart = 104,
+        M700MosinEnd = 113,
+        SvdWa2000Start = 114,
+        SvdWa2000End = 120,
+        PtrdPtrsStart = 121,
+        PtrdPtrsEnd = 123,
+        StealthGunStart = 124,
+        StealthGunEnd = 126,
+        RailgunStart = 127,
+        RailgunEnd = 130,
+        // Machine Guns & EMW
+        M60Start = 131,
+        M60End = 134,
+        M63A1Start = 135,
+        M63A1End = 137,
+        PkgStart = 138,
+        PkgEnd = 142,
+        Mg3Start = 143,
+        Mg3End = 146,
+        M134 = 147,
+        EmwGun = 148,
+        // Launchers & Slingshot
+        LawRpgStart = 149,
+        LawRpgEnd = 159,
+        FimStart = 160,
+        FimEnd = 162,
+        CarlGustavM47Start = 163,
+        CarlGustavM47End = 173,
+        SlingshotStart = 174,
+        SlingshotEnd = 177,
         // Thrown
-        Grenade = 248,
-        StunGrenade = 253,
-        ChaffGrenade = 258,
-        SmokeGrenade = 263,
-        SmokeRed = 268,
-        SmokeBlue = 269,
-        SmokeGreen = 270,
-        SmokeYellow = 271,
-        SmokeBlack = 272,
-        SleepGrenade = 273,
-        EmptyMag = 278,
-        EmNet = 281,
-        Magazine = 292,
+        ThrownGrenadeStart = 178,
+        ThrownGrenadeEnd = 197,
+        EmptyMag = 198,
+        ThrownUtilityStart = 199,
+        ThrownUtilityEnd = 211,
         // Placed
-        C4 = 282,
-        Claymore = 287,
-        AtMine = 312,
-        Decoy = 317,
-        AerialMine = 322,
-        FultonMine = 328,
-        // Books, CT guns
-        Cookbook = 302,
-        SolidMag = 307,
-        LiquidMag = 308,
-        SolidusMag = 309,
-        SuperMag = 310,
-        HobbyMag = 311,
-        CtGunSM = 588,
-        CtGunST = 589,
+        PlacedExplosiveStart = 212,
+        PlacedExplosiveEnd = 221,
+        MagazineStart = 222,
+        MagazineEnd = 230,
+        MineDecoyStart = 231,
+        MineDecoyEnd = 246,
+        CookbookStart = 247,
+        CookbookEnd = 251,
+        SetMarkerStart = 252,
+        SetMarkerEnd = 253,
     };
 
     enum class TriggerEffectType : uint8_t
@@ -280,7 +249,8 @@ namespace
 
     struct TriggerProfile
     {
-        WeaponId id;
+        WeaponId minWeaponId;
+        WeaponId maxWeaponId;
         TriggerEffectType type;
         uint8_t paramA; // Shot: start | Auto: amplitude | Resist: position
         uint8_t paramB; // Shot: end   | Auto: frequency | Resist: strength
@@ -288,126 +258,72 @@ namespace
     };
 
     constexpr TriggerProfile kWeaponTriggerProfiles[] = {
-        {WeaponId::StunRod, TriggerEffectType::Shot, 2, 4, 3},
-        {WeaponId::Mk22, TriggerEffectType::Shot, 3, 5, 3},
-        {WeaponId::EzGunLR, TriggerEffectType::Shot, 3, 5, 3},
-        {WeaponId::EzGunPR, TriggerEffectType::Shot, 3, 5, 3},
-        {WeaponId::M1911A1, TriggerEffectType::Shot, 3, 5, 6},
-        {WeaponId::M1911CT, TriggerEffectType::Shot, 3, 5, 6},
-        {WeaponId::PM, TriggerEffectType::Shot, 3, 5, 5},
-        {WeaponId::PB6P9, TriggerEffectType::Shot, 3, 5, 5},
-        {WeaponId::M19, TriggerEffectType::Shot, 2, 7, 6},
-        {WeaponId::KPistol, TriggerEffectType::Shot, 3, 5, 5},
-        {WeaponId::C96, TriggerEffectType::Shot, 3, 5, 5},
-        {WeaponId::SupplyMk, TriggerEffectType::Shot, 3, 5, 4},
-        {WeaponId::StrikeMk, TriggerEffectType::Shot, 3, 5, 4},
-        {WeaponId::Banana, TriggerEffectType::Resist, 2, 2, 0},
+        // Melee & Pistols
+        {WeaponId::StunRod, WeaponId::StunRod, TriggerEffectType::Shot, 2, 4, 3},
+        {WeaponId::Mk22Start, WeaponId::Mk22End, TriggerEffectType::Shot, 3, 5, 3},
+        {WeaponId::EzGunStart, WeaponId::EzGunEnd, TriggerEffectType::Shot, 3, 5, 3},
+        {WeaponId::M1911A1Start, WeaponId::M1911A1End, TriggerEffectType::Shot, 3, 5, 6},
+        {WeaponId::PmPb6P9Start, WeaponId::PmPb6P9End, TriggerEffectType::Shot, 3, 5, 5},
+        {WeaponId::M19Start, WeaponId::M19End, TriggerEffectType::Shot, 2, 7, 6},
+        {WeaponId::KampfpistoleC96Start, WeaponId::KampfpistoleC96End, TriggerEffectType::Shot, 3, 5, 5},
+        {WeaponId::SupportMarkerStart, WeaponId::SupportMarkerEnd, TriggerEffectType::Shot, 3, 5, 4},
+        {WeaponId::Banana, WeaponId::Banana, TriggerEffectType::Resist, 2, 2, 0},
 
-        {WeaponId::TwinBarrel, TriggerEffectType::Shot, 2, 5, 8},
-        {WeaponId::TwinBarrelR, TriggerEffectType::Shot, 2, 5, 8},
-        {WeaponId::M37, TriggerEffectType::Shot, 2, 6, 8},
-        {WeaponId::M37LB, TriggerEffectType::Shot, 2, 6, 8},
-        {WeaponId::M37ACM, TriggerEffectType::Shot, 2, 6, 8},
-        {WeaponId::Spas12, TriggerEffectType::Shot, 2, 5, 7},
-        {WeaponId::Caw, TriggerEffectType::Auto, 8, 4, 0},
+        // Shotguns
+        {WeaponId::TwinBarrelStart, WeaponId::TwinBarrelEnd, TriggerEffectType::Shot, 2, 5, 8},
+        {WeaponId::M37Start, WeaponId::M37End, TriggerEffectType::Shot, 2, 6, 8},
+        {WeaponId::Spas12Start, WeaponId::Spas12End, TriggerEffectType::Shot, 2, 5, 7},
+        {WeaponId::Caw, WeaponId::Caw, TriggerEffectType::Auto, 8, 4, 0},
 
-        {WeaponId::M1928A1, TriggerEffectType::Auto, 5, 12, 0},
-        {WeaponId::M10, TriggerEffectType::Auto, 5, 18, 0},
-        {WeaponId::M10SP, TriggerEffectType::Auto, 5, 18, 0},
-        {WeaponId::M10BJ, TriggerEffectType::Auto, 5, 18, 0},
-        {WeaponId::Mp5A2, TriggerEffectType::Auto, 4, 13, 0},
-        {WeaponId::Mp5SD2, TriggerEffectType::Auto, 4, 13, 0},
-        {WeaponId::Uz61, TriggerEffectType::Auto, 4, 14, 0},
-        {WeaponId::Vz61, TriggerEffectType::Auto, 4, 14, 0},
+        // Assault Rifles
+        {WeaponId::M16A1Start, WeaponId::M16A1End, TriggerEffectType::Auto, 6, 13, 0},
+        {WeaponId::Patriot, WeaponId::Patriot, TriggerEffectType::Auto, 6, 14, 0},
+        {WeaponId::M16A1M653Start, WeaponId::M16A1M653End, TriggerEffectType::Auto, 6, 13, 0},
+        {WeaponId::Rk47AdmStart, WeaponId::Rk47AdmEnd, TriggerEffectType::Auto, 7, 10, 0},
+        {WeaponId::RpkStart, WeaponId::RpkEnd, TriggerEffectType::Auto, 7, 11, 0},
+        {WeaponId::FalStart, WeaponId::FalEnd, TriggerEffectType::Auto, 8, 11, 0},
+        {WeaponId::SugG11Start, WeaponId::SugG11End, TriggerEffectType::Auto, 5, 15, 0},
+        {WeaponId::Musket, WeaponId::Musket, TriggerEffectType::Shot, 4, 8, 8},
 
-        {WeaponId::M16A1, TriggerEffectType::Auto, 6, 13, 0},
-        {WeaponId::M16A1Stg, TriggerEffectType::Auto, 6, 13, 0},
-        {WeaponId::M16A1GL, TriggerEffectType::Auto, 6, 13, 0},
-        {WeaponId::M16A1Sgl, TriggerEffectType::Auto, 6, 13, 0},
-        {WeaponId::Patriot, TriggerEffectType::Auto, 6, 14, 0},
-        {WeaponId::M653, TriggerEffectType::Auto, 6, 13, 0},
-        {WeaponId::M653GL, TriggerEffectType::Auto, 6, 13, 0},
-        {WeaponId::M653Stg, TriggerEffectType::Auto, 6, 13, 0},
-        {WeaponId::M653Sgl, TriggerEffectType::Auto, 6, 13, 0},
-        {WeaponId::RK47, TriggerEffectType::Auto, 7, 10, 0},
-        {WeaponId::RK47GL, TriggerEffectType::Auto, 7, 10, 0},
-        {WeaponId::RK47Sgl, TriggerEffectType::Auto, 7, 10, 0},
-        {WeaponId::Adm63, TriggerEffectType::Auto, 7, 10, 0},
-        {WeaponId::Adm65, TriggerEffectType::Auto, 7, 10, 0},
-        {WeaponId::Rpk, TriggerEffectType::Auto, 7, 11, 0},
-        {WeaponId::Fal, TriggerEffectType::Auto, 8, 11, 0},
-        {WeaponId::Sug, TriggerEffectType::Auto, 5, 15, 0},
-        {WeaponId::G11, TriggerEffectType::Auto, 5, 15, 0},
-        {WeaponId::Musket, TriggerEffectType::Shot, 4, 8, 8},
+        // SMGs
+        {WeaponId::M10Start, WeaponId::M10End, TriggerEffectType::Auto, 5, 18, 0},
+        {WeaponId::Uz61Start, WeaponId::Uz61End, TriggerEffectType::Auto, 4, 14, 0},
+        {WeaponId::Mp5Start, WeaponId::Mp5End, TriggerEffectType::Auto, 4, 13, 0},
+        {WeaponId::M1928A1Start, WeaponId::M1928A1End, TriggerEffectType::Auto, 5, 12, 0},
 
-        {WeaponId::M60, TriggerEffectType::Auto, 8, 9, 0},
-        {WeaponId::M60AP, TriggerEffectType::Auto, 8, 9, 0},
-        {WeaponId::M60SB, TriggerEffectType::Auto, 8, 9, 0},
-        {WeaponId::M63A1, TriggerEffectType::Auto, 7, 12, 0},
-        {WeaponId::Pkm, TriggerEffectType::Auto, 8, 11, 0},
-        {WeaponId::Mg3, TriggerEffectType::Auto, 8, 20, 0},
-        {WeaponId::Mg3AP, TriggerEffectType::Auto, 8, 20, 0},
-        {WeaponId::M134, TriggerEffectType::Auto, 8, 40, 0},
-        {WeaponId::EmwGun, TriggerEffectType::Auto, 4, 60, 0},
+        // Sniper Rifles & Special
+        {WeaponId::M1CM21Start, WeaponId::M1CM21End, TriggerEffectType::Shot, 3, 5, 6},
+        {WeaponId::M700MosinStart, WeaponId::M700MosinEnd, TriggerEffectType::Shot, 4, 6, 7},
+        {WeaponId::SvdWa2000Start, WeaponId::SvdWa2000End, TriggerEffectType::Shot, 3, 6, 7},
+        {WeaponId::PtrdPtrsStart, WeaponId::PtrdPtrsEnd, TriggerEffectType::Shot, 3, 7, 8},
+        {WeaponId::StealthGunStart, WeaponId::StealthGunEnd, TriggerEffectType::Shot, 3, 4, 2},
+        {WeaponId::RailgunStart, WeaponId::RailgunEnd, TriggerEffectType::Resist, 3, 7, 0},
 
-        {WeaponId::M1C, TriggerEffectType::Shot, 3, 5, 6},
-        {WeaponId::M1CPR, TriggerEffectType::Shot, 3, 5, 6},
-        {WeaponId::M21, TriggerEffectType::Shot, 3, 5, 6},
-        {WeaponId::M700, TriggerEffectType::Shot, 4, 6, 7},
-        {WeaponId::M700BB, TriggerEffectType::Shot, 4, 6, 7},
-        {WeaponId::M700LR, TriggerEffectType::Shot, 4, 6, 7},
-        {WeaponId::MNagant, TriggerEffectType::Shot, 4, 6, 7},
-        {WeaponId::Svd, TriggerEffectType::Shot, 3, 6, 7},
-        {WeaponId::SvdHC, TriggerEffectType::Shot, 3, 6, 7},
-        {WeaponId::SvdNV, TriggerEffectType::Shot, 3, 6, 7},
-        {WeaponId::WA2000, TriggerEffectType::Shot, 3, 6, 7},
-        {WeaponId::Ptrd1941, TriggerEffectType::Shot, 3, 7, 8},
-        {WeaponId::Ptrs1941, TriggerEffectType::Shot, 3, 7, 8},
-        {WeaponId::Railgun, TriggerEffectType::Resist, 3, 7, 0},
-        {WeaponId::RgDynamo, TriggerEffectType::Resist, 3, 7, 0},
+        // Machine Guns & EMW
+        {WeaponId::M60Start, WeaponId::M60End, TriggerEffectType::Auto, 8, 9, 0},
+        {WeaponId::M63A1Start, WeaponId::M63A1End, TriggerEffectType::Auto, 7, 12, 0},
+        {WeaponId::PkgStart, WeaponId::PkgEnd, TriggerEffectType::Auto, 8, 11, 0},
+        {WeaponId::Mg3Start, WeaponId::Mg3End, TriggerEffectType::Auto, 8, 20, 0},
+        {WeaponId::M134, WeaponId::M134, TriggerEffectType::Auto, 8, 40, 0},
+        {WeaponId::EmwGun, WeaponId::EmwGun, TriggerEffectType::Auto, 4, 60, 0},
 
-        {WeaponId::Law, TriggerEffectType::Shot, 5, 8, 8},
-        {WeaponId::M202A1, TriggerEffectType::Shot, 5, 8, 8},
-        {WeaponId::Rpg2, TriggerEffectType::Shot, 5, 8, 8},
-        {WeaponId::Rpg7, TriggerEffectType::Shot, 5, 8, 8},
-        {WeaponId::Fim43, TriggerEffectType::Shot, 4, 7, 7},
-        {WeaponId::Xfim92A, TriggerEffectType::Shot, 4, 7, 7},
-        {WeaponId::CarlGustav, TriggerEffectType::Shot, 5, 8, 8},
-        {WeaponId::CarlGustavMP, TriggerEffectType::Shot, 5, 8, 8},
-        {WeaponId::CarlGustavFR, TriggerEffectType::Shot, 5, 8, 8},
-        {WeaponId::M47, TriggerEffectType::Shot, 5, 8, 8},
-        {WeaponId::StealthGun, TriggerEffectType::Shot, 3, 4, 2},
-        {WeaponId::SlingPost, TriggerEffectType::Resist, 2, 5, 0},
-        {WeaponId::SlingBand, TriggerEffectType::Resist, 2, 5, 0},
+        // Launchers & Slingshot
+        {WeaponId::LawRpgStart, WeaponId::LawRpgEnd, TriggerEffectType::Shot, 5, 8, 8},
+        {WeaponId::FimStart, WeaponId::FimEnd, TriggerEffectType::Shot, 4, 7, 7},
+        {WeaponId::CarlGustavM47Start, WeaponId::CarlGustavM47End, TriggerEffectType::Shot, 5, 8, 8},
+        {WeaponId::SlingshotStart, WeaponId::SlingshotEnd, TriggerEffectType::Resist, 2, 5, 0},
 
-        {WeaponId::Grenade, TriggerEffectType::Resist, 4, 3, 0},
-        {WeaponId::StunGrenade, TriggerEffectType::Resist, 4, 3, 0},
-        {WeaponId::ChaffGrenade, TriggerEffectType::Resist, 4, 3, 0},
-        {WeaponId::SmokeGrenade, TriggerEffectType::Resist, 4, 3, 0},
-        {WeaponId::SmokeRed, TriggerEffectType::Resist, 4, 3, 0},
-        {WeaponId::SmokeBlue, TriggerEffectType::Resist, 4, 3, 0},
-        {WeaponId::SmokeGreen, TriggerEffectType::Resist, 4, 3, 0},
-        {WeaponId::SmokeYellow, TriggerEffectType::Resist, 4, 3, 0},
-        {WeaponId::SmokeBlack, TriggerEffectType::Resist, 4, 3, 0},
-        {WeaponId::SleepGrenade, TriggerEffectType::Resist, 4, 3, 0},
-        {WeaponId::EmptyMag, TriggerEffectType::Resist, 4, 1, 0},
-        {WeaponId::EmNet, TriggerEffectType::Resist, 4, 3, 0},
-        {WeaponId::Magazine, TriggerEffectType::Resist, 4, 1, 0},
+        // Thrown
+        {WeaponId::ThrownGrenadeStart, WeaponId::ThrownGrenadeEnd, TriggerEffectType::Resist, 4, 3, 0},
+        {WeaponId::EmptyMag, WeaponId::EmptyMag, TriggerEffectType::Resist, 4, 1, 0},
+        {WeaponId::ThrownUtilityStart, WeaponId::ThrownUtilityEnd, TriggerEffectType::Resist, 4, 3, 0},
 
-        {WeaponId::C4, TriggerEffectType::Shot, 2, 4, 3},
-        {WeaponId::Claymore, TriggerEffectType::Shot, 2, 4, 3},
-        {WeaponId::AtMine, TriggerEffectType::Shot, 2, 4, 3},
-        {WeaponId::Decoy, TriggerEffectType::Shot, 2, 4, 3},
-        {WeaponId::AerialMine, TriggerEffectType::Shot, 2, 4, 3},
-        {WeaponId::FultonMine, TriggerEffectType::Shot, 2, 4, 3},
-        {WeaponId::Cookbook, TriggerEffectType::Resist, 4, 1, 0},
-        {WeaponId::SolidMag, TriggerEffectType::Resist, 4, 1, 0},
-        {WeaponId::LiquidMag, TriggerEffectType::Resist, 4, 1, 0},
-        {WeaponId::SolidusMag, TriggerEffectType::Resist, 4, 1, 0},
-        {WeaponId::SuperMag, TriggerEffectType::Resist, 4, 1, 0},
-        {WeaponId::HobbyMag, TriggerEffectType::Resist, 4, 1, 0},
-        {WeaponId::CtGunSM, TriggerEffectType::Shot, 3, 5, 4},
-        {WeaponId::CtGunST, TriggerEffectType::Shot, 3, 5, 4},
+        // Placed
+        {WeaponId::PlacedExplosiveStart, WeaponId::PlacedExplosiveEnd, TriggerEffectType::Shot, 2, 4, 3},
+        {WeaponId::MagazineStart, WeaponId::MagazineEnd, TriggerEffectType::Resist, 4, 1, 0},
+        {WeaponId::MineDecoyStart, WeaponId::MineDecoyEnd, TriggerEffectType::Shot, 2, 4, 3},
+        {WeaponId::CookbookStart, WeaponId::CookbookEnd, TriggerEffectType::Resist, 4, 1, 0},
+        {WeaponId::SetMarkerStart, WeaponId::SetMarkerEnd, TriggerEffectType::Shot, 2, 4, 3},
     };
 
     ScePadTriggerEffectParam CreateTriggerEffectForWeapon(uint16_t weaponId)
@@ -422,6 +338,7 @@ namespace
         const WeaponId typedWeaponId = static_cast<WeaponId>(weaponId);
         TriggerProfile effectProfile{
             typedWeaponId,
+            typedWeaponId,
             TriggerEffectType::Shot,
             kDefaultTriggerStartPosition,
             kDefaultTriggerEndPosition,
@@ -431,7 +348,7 @@ namespace
         bool isKnownWeapon = false;
         for (const auto &entry : kWeaponTriggerProfiles)
         {
-            if (entry.id == typedWeaponId)
+            if (typedWeaponId >= entry.minWeaponId && typedWeaponId <= entry.maxWeaponId)
             {
                 effectProfile = entry;
                 isKnownWeapon = true;
@@ -472,16 +389,7 @@ namespace
             Sleep(kSteamPollIntervalMs);
         }
 
-        GetInputFunction getInput = nullptr;
-        for (const char *interfaceName : {"SteamAPI_SteamInput_v006", "SteamAPI_SteamInput_v005"})
-        {
-            getInput = reinterpret_cast<GetInputFunction>(GetProcAddress(steamApiModule, interfaceName));
-            if (getInput)
-            {
-                break;
-            }
-        }
-
+        const auto getInput = reinterpret_cast<GetInputFunction>(GetProcAddress(steamApiModule, "SteamAPI_SteamInput_v006"));
         const auto initSteamInput = reinterpret_cast<InitFunction>(GetProcAddress(steamApiModule, "SteamAPI_ISteamInput_Init"));
         const auto runFrame = reinterpret_cast<RunFrameFunction>(GetProcAddress(steamApiModule, "SteamAPI_ISteamInput_RunFrame"));
         const auto getConnectedControllers = reinterpret_cast<GetConnectedControllersFunction>(GetProcAddress(steamApiModule, "SteamAPI_ISteamInput_GetConnectedControllers"));
