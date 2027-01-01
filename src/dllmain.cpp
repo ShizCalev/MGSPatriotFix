@@ -30,6 +30,7 @@
 //#include "mgs4_shader_hooks.hpp"
 #include "mgs4_mouse.hpp"
 #include "swap_menu_buttons.hpp"
+#include "mgspw_steam_player_history.hpp"
 
 
 //Warnings
@@ -183,7 +184,7 @@ namespace
         {
             INITIALIZE(ResolutionScalingFixes::ApplyFixes());
             INITIALIZE(MGSPW_CpuAccessFix::Apply());
-
+            INITIALIZE(MGSPW_SteamPlayerHistory::Apply());
         }
 
         //INITIALIZE(D3D11TextOverlay::Setup());
